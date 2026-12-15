@@ -1,20 +1,29 @@
 package catalog
 
-type Book struct {
-	ID       int
-	Title    string
-	LoanDays int
-}
+import "fmt"
 
 type Finder interface {
 	Lookup(id int) (Book, bool)
 }
 
-type Catalog struct {
-	// TODO: add private storage for ordered books and an ID index.
-}
-
 func (c *Catalog) Add(id int, title string) bool {
+	_, ok := c.index[id]
+	if ok {
+		return false
+	}
+
+	if id < 0 || id > 30 {
+		fmt.Errorf("invalid ID")
+		return false
+	}
+
+	if title == "" {
+		fmt.Errorf("invalid title")
+		return false
+	}
+
+	c.index[id] = Book{}
+
 	// TODO: validate the record and add it once.
 	return false
 }

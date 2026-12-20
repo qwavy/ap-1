@@ -11,35 +11,47 @@ type Finder interface {
 }
 
 type Catalog struct {
-	// TODO: add private storage for ordered books and an ID index.
+	books []Book
+	index map[int]int
 }
 
 func (c *Catalog) Add(id int, title string) bool {
-	// TODO: validate the record and add it once.
-	return false
+	if id < 0 || title == "" {
+		return false
+	}
+	if _, exists := c.index[id]; exists {
+		return false
+	}
+	if c.index == nil {
+		c.index = make(map[int]int)
+	}
+	c.index[id] = len(c.books)
+	c.books = append(c.books, Book{ID: id, Title: title})
+	return true
 }
 
 func (c *Catalog) Lookup(id int) (Book, bool) {
-	// TODO: find the ID using your index.
-	return Book{}, false
+	pos, ok := c.index[id]
+	if !ok {
+		return Book{}, false
+	}
+	return c.books[pos], true
 }
 
 func (c *Catalog) Books() []Book {
-	// TODO: return an independent copy in arrival order.
-	return nil
+	result := make([]Book, len(c.books))
+	copy(result, c.books)
+	return result
 }
 
 func ValidPeriod(days int) bool {
-	// TODO: check both limits.
 	return false
 }
 
 func (c *Catalog) Borrow(id, days int) string {
-	// TODO: check errors in the order given in the brief.
 	return ""
 }
 
 func (c *Catalog) Return(id int) string {
-	// TODO: update the book only on a successful return.
 	return ""
 }

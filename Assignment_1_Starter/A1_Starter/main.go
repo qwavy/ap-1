@@ -1,17 +1,58 @@
 package main
 
-import "example.com/assignment1/catalog"
+import (
+	"fmt"
+
+	"example.com/assignment1/catalog"
+)
 
 func describe(f catalog.Finder, id int) string {
-	// TODO: use only the interface. Return one line without a trailing newline.
-	return ""
+	book, ok := f.Lookup(id)
+	if !ok {
+		return fmt.Sprintf("%d MISSING", id)
+	}
+	if book.LoanDays == 0 {
+		return fmt.Sprintf("%d %s AVAILABLE", book.ID, book.Title)
+	}
+	return fmt.Sprintf("%d %s LOAN %d", book.ID, book.Title, book.LoanDays)
 }
 
 func printSummary(c *catalog.Catalog) {
-	// TODO: compute the totals from the current books.
+	books := c.Books()
+	available, onLoan := 0, 0
+	for _, book := range books {
+		if book.LoanDays == 0 {
+			available++
+		} else {
+			onLoan++
+		}
+	}
+	fmt.Printf("TOTAL %d AVAILABLE %d ON_LOAN %d\n", len(books), available, onLoan)
 }
 
 func main() {
-	// TODO: register two deferred calls and run the sequence in the brief.
-	// Add the fmt import when you start printing.
+	var c catalog.Catalog
+
+	defer fmt.Println("CLOSED")
+	defer printSummary(&c)
+
+	additions := []struct {
+		id    int
+		title string
+	}{{42, "Dune"}, {7, "Solaris"}, {42, "Other"}, {0, "Dune"}}
+	for _, a := range additions {
+		fmt.Println("ADD", a.id, c.Add(a.id, a.title))
+	}
+
+	loans := []struct{ id, days int }{{42, 14}, {42, 7}, {7, 0}, {99, 10}, {7, 30}}
+	for _, l := range loans {
+		fmt.Println("BORROW", l.id, l.days, c.Borrow(l.id, l.days))
+	}
+
+	fmt.Println("RETURN", 42, c.Return(42))
+
+	for _, book := range c.Books() {
+		fmt.Println(describe(&c, book.ID))
+	}
+	fmt.Println(describe(&c, 99))
 }

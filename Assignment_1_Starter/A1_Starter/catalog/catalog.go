@@ -45,13 +45,32 @@ func (c *Catalog) Books() []Book {
 }
 
 func ValidPeriod(days int) bool {
-	return false
+	return days >= 1 && days <= 30
 }
 
 func (c *Catalog) Borrow(id, days int) string {
-	return ""
+	pos, ok := c.index[id]
+	if !ok {
+		return "MISSING"
+	}
+	if !ValidPeriod(days) {
+		return "INVALID_DAYS"
+	}
+	if c.books[pos].LoanDays != 0 {
+		return "ON_LOAN"
+	}
+	c.books[pos].LoanDays = days
+	return "OK"
 }
 
 func (c *Catalog) Return(id int) string {
-	return ""
+	pos, ok := c.index[id]
+	if !ok {
+		return "MISSING"
+	}
+	if c.books[pos].LoanDays == 0 {
+		return "AVAILABLE"
+	}
+	c.books[pos].LoanDays = 0
+	return "OK"
 }
